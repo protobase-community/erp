@@ -17,7 +17,7 @@ beforeAll(async () => {
   seed()
   if (!(await accountId())) protobase(['users', 'create', email, '--password-stdin'], 'seed-test-password-1234')
   const [member] = await sql`select from auth.member where user_id = ${String(await accountId())} and organization_id = '1'`
-  if (!member) protobase(['organizations', 'add-member', '1', email])
+  if (!member) protobase(['organizations', 'add-member', email, '--organization', '1'])
 }, 120_000)
 
 afterAll(async () => {

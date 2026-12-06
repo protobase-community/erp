@@ -20,14 +20,17 @@ bun install
 bun run db:up                     # Postgres 18 in Docker on port 55433; creates .env from .env.example
 bun run db:migrate
 bun run db:seed --scale small     # small | medium | large
-bun run protobase users create you@example.com --generate-password
-bun run dev                       # http://localhost:5173
+bun run protobase users create you@example.com --generate-password --organization meridian --org-role owner
+bun run dev                       # open the address it prints
 bun run test
 ```
 
 Working with a coding agent? `bun run protobase skill install` copies the Protobase skills of this version into
 `.claude/skills` and `.agents/skills`, where Claude Code, Codex, Cursor and others read them; run it again after an
 upgrade.
+
+A `.env` made before Protobase 0.127 still sets `PROTOBASE_URL=http://localhost:5173`, which makes sign-in refuse the
+address `bun run dev` prints: delete that line, or run `bun run dev --port 5173` once to keep that port.
 
 Set your own `PROTOBASE_SECRET` in `.env` (`openssl rand -base64 32`). The first user owns the seeded organizations;
 [Login](#login) says how others join. `bun run db:down` stops the database.
@@ -81,7 +84,7 @@ live, and why a deploy failed.
 `config/<name>/data.ts` and its screens in `config/<name>/ui.ts`, all exported from `config/index.ts`, and
 `protobase dev` and `protobase serve` serve the API and the app from them.
 
-- Tested with Protobase **0.119.6**: the `@protobase/*` packages are dev dependencies at its caret range in `package.json`,
+- Tested with Protobase **0.139.0**: the `@protobase/*` packages are dev dependencies at its caret range in `package.json`,
   so the app is bundled: dev, the build and the `db:*` scripts (through `protobase run`) use the CLI's own copies, and
   `protobase types` points the typecheck at them. A newer CLI within that range updates the app with no change to its
   files. The [release notes](https://github.com/PrototeamHQ/protobase/releases) say what changed.
@@ -153,14 +156,14 @@ numbers and tax rates as other countries write them.
 
 ## Login
 
-`bun run db:migrate` also creates Better Auth's tables in the `auth` schema of the ERP database (`db/migrations/009_auth.sql`; later ones come from `protobase migration`); `bun run serve` (or `protobase dev`) then needs `PROTOBASE_SECRET` in `.env` and serves real sign-in. See [Login with Better Auth](https://docs.protobase.net/reference/auth/). There is no passwordless mode: create the first admin with `protobase users create <email>`, and mint a bearer token for curl with `protobase token <email>`.
+`bun run db:migrate` also creates Better Auth's tables in the `auth` schema of the ERP database (`db/migrations/009_auth.sql`; later ones come from `protobase migration`); `bun run serve` (or `protobase dev`) then needs `PROTOBASE_SECRET` in `.env` and serves real sign-in. See [Login with Better Auth](https://docs.protobase.net/reference/auth/). There is no passwordless mode: create the first admin, owner of the ERP's organizations, with `protobase users create <email> --organization meridian --org-role owner`, and mint a bearer token for curl with `protobase token <email>`.
 
-The ERP has [organizations](https://docs.protobase.net/reference/auth/#organizations) on (`protobase.config.ts`): the seed writes its organizations to the auth schema too, under the ids its records use, and the first user owns them. Everyone else joins one with an organization role and app roles, by invitation in the app or on the host:
+The ERP has [organizations](https://docs.protobase.net/reference/auth/#organizations) on (`protobase.config.ts`): the seed writes its organizations to the auth schema too, under the ids its records use, and the first user owns them, but for organization 1, the config's default (`auth.organizations.default`), which `--organization <its slug> --org-role owner` gives them. Everyone else joins one with an organization role and app roles, by invitation in the app or on the host:
 
 ```sh
 protobase users create amara@example.com --organization meridian --org-role admin --app-roles manager
-protobase organizations add-member seiran amara@example.com --app-roles sales
-protobase organizations list
+protobase organizations add-member amara@example.com --organization seiran --app-roles sales
+protobase organizations list --all-organizations
 ```
 
 A new organization takes the next id of `core.organizations` and gets its row there (`onOrganizationCreated` in `auth/hooks.ts`). A new user takes the next id of `core.users` (`generateUserId`), which orders name as their owner, and gets their row there when they first join an organization (`db/migrations/019_auth_users.sql`), so `sales` sees and changes the orders they own; the ERP's own `role` column stays empty for them, since their roles live in the auth schema.

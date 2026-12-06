@@ -29,6 +29,9 @@ Working with a coding agent? `bun run protobase skill install` copies the Protob
 `.claude/skills` and `.agents/skills`, where Claude Code, Codex, Cursor and others read them; run it again after an
 upgrade.
 
+A `.env` made before Protobase 0.127 still sets `PROTOBASE_URL=http://localhost:5173`, which makes sign-in refuse the
+address `bun run dev` prints: delete that line, or run `bun run dev --port 5173` once to keep that port.
+
 Set your own `PROTOBASE_SECRET` in `.env` (`openssl rand -base64 32`). The first user owns the seeded organizations;
 [Login](#login) says how others join. `bun run db:down` stops the database.
 

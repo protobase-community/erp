@@ -5,7 +5,7 @@ exported from `config/index.ts`, over a Postgres database. Reference: https://do
 
 ## Database changes
 
-- Every schema change is a new migration file in `db/migrations/`, numbered after the last one (`009_returns.sql`).
+- Every schema change is a new migration file in `db/migrations/`, numbered after the last one (`029_returns.sql`).
   Never edit or remove a migration that exists: it has already run on the live database.
 - Expand only, where possible: add tables, columns and indexes, and keep what the running app still reads. Rename or
   drop only when asked to, once nothing uses it.

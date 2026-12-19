@@ -3,20 +3,20 @@ import { sql } from 'kysely'
 
 type Db = FunctionContext['db']
 
-/** What a new invoice of an order needs beyond the order itself: its tax rate and how many days the customer has to pay. */
-export type InvoiceTerms = { orderId: string; vatRate: number; paymentDays: number }
+/** What a new invoice of an order needs beyond the order itself: its dates, as `YYYY-MM-DD`, and its tax rate. */
+export type InvoiceTerms = { orderId: string; issuedAt: string; dueAt: string; vatRate: number }
 
 // A raw statement as a batch takes it: built against `db` when the batch compiles it.
 const statement = (db: Db, query: ReturnType<typeof sql>) => ({ compile: () => query.compile(db) })
 
 /**
- * The draft invoice of an order, issued today, with a copy of the order's lines, as two statements of one transaction:
- * the first waits for any other invoice of the order's organization to commit, so two never take the same number; the
- * second writes the invoice and its lines, unless the order has an invoice already. The number continues the
- * organization's last one, `INV-<year>-<six digits>`. Its one row is the new invoice's id, or none when the order was
- * invoiced already or does not exist.
+ * The draft invoice of an order, with a copy of the order's lines, as two statements of one transaction: the first
+ * waits for any other invoice of the order's organization to commit, so two never take the same number; the second
+ * writes the invoice and its lines, unless the order has an invoice already. The number continues the organization's
+ * last one, `INV-<year of issue>-<six digits>`. Its one row is the new invoice's id, or none when the order was invoiced
+ * already or does not exist.
  */
-export const createFromOrder = async (db: Db, { orderId, vatRate, paymentDays }: InvoiceTerms) => {
+export const createFromOrder = async (db: Db, { orderId, issuedAt, dueAt, vatRate }: InvoiceTerms) => {
   const [, created] = await db.transaction([
     statement(db, sql`select pg_advisory_xact_lock(hashtext('sales.invoices'), o.organization_id) from sales.orders o where o.id = ${orderId}`),
     statement(db, sql`
@@ -28,8 +28,8 @@ export const createFromOrder = async (db: Db, { orderId, vatRate, paymentDays }:
         from sales.invoices i where i.organization_id = (select organization_id from source)
       ), invoice as (
         insert into sales.invoices (organization_id, number, order_id, company_id, status, issued_at, due_at, vat_rate)
-        select s.organization_id, 'INV-' || to_char(current_date, 'YYYY') || '-' || lpad((last.ordinal + 1)::text, 6, '0'),
-          s.id, s.company_id, 'draft', current_date, current_date + ${paymentDays}::integer, ${vatRate}
+        select s.organization_id, 'INV-' || to_char(${issuedAt}::date, 'YYYY') || '-' || lpad((last.ordinal + 1)::text, 6, '0'),
+          s.id, s.company_id, 'draft', ${issuedAt}::date, ${dueAt}::date, ${vatRate}
         from source s, last
         returning id, organization_id
       ), lines as (

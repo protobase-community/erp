@@ -43,7 +43,7 @@ export const ordersView = view<typeof orders>('orders')
       icon: 'file-text',
       steps: [
         { dialog: 'create_invoice' },
-        { call: 'create-invoice', name: 'invoice', body: { order_id: '{{id}}', vat_rate: '{{@form.vat_rate}}', payment_days: '{{@form.payment_days}}' } },
+        { call: 'create-invoice', name: 'invoice', body: { order_id: '{{id}}', issued_at: '{{@form.issued_at}}', due_at: '{{@form.due_at}}', vat_rate: '{{@form.vat_rate}}' } },
         { go: { kind: 'record', resource: 'invoices', key: '{{@data.invoice.id}}' } },
       ],
     }),

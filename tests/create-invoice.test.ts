@@ -31,26 +31,26 @@ afterAll(async () => {
 })
 
 describe('createFromOrder', () => {
-  it('writes a draft invoice of the order, issued today, with a copy of its lines and the next number', async () => {
+  it('writes a draft invoice of the order, with its dates and a copy of its lines and the next number', async () => {
     const order = await uninvoicedOrder()
     const [last] = await sql<{ ordinal: number }[]>`
       select max(substring(number from '-([0-9]+)$')::integer) as ordinal from sales.invoices where organization_id = 1`
 
-    const id = await createFromOrder(db, { orderId: order.id, vatRate: 9, paymentDays: 30 })
+    const id = await createFromOrder(db, { orderId: order.id, issuedAt: '2026-12-31', dueAt: '2027-01-30', vatRate: 9 })
 
     const [invoice] = await sql`
       select number, status, company_id::text, order_id::text, vat_rate::text, subtotal::text,
-        issued_at = current_date as issued_today, due_at - issued_at as payment_days
+        issued_at::text, due_at::text
       from sales.invoices where id = ${id!}`
     expect(invoice).toEqual({
-      number: `INV-${new Date().getUTCFullYear()}-${String(last!.ordinal + 1).padStart(6, '0')}`,
+      number: `INV-2026-${String(last!.ordinal + 1).padStart(6, '0')}`,
       status: 'draft',
       company_id: String(order.company_id),
       order_id: order.id,
       vat_rate: '9.00',
       subtotal: order.total,
-      issued_today: true,
-      payment_days: 30,
+      issued_at: '2026-12-31',
+      due_at: '2027-01-30',
     })
     const [lines] = await sql<{ count: number }[]>`select count(*)::integer from sales.invoice_lines where invoice_id = ${id!}`
     expect(lines!.count).toBe(order.lines)
@@ -58,9 +58,9 @@ describe('createFromOrder', () => {
 
   it('writes nothing for an order that has an invoice already', async () => {
     const order = await uninvoicedOrder()
-    await createFromOrder(db, { orderId: order.id, vatRate: 9, paymentDays: 14 })
+    await createFromOrder(db, { orderId: order.id, issuedAt: '2026-12-19', dueAt: '2027-01-02', vatRate: 9 })
 
-    expect(await createFromOrder(db, { orderId: order.id, vatRate: 9, paymentDays: 14 })).toBeUndefined()
+    expect(await createFromOrder(db, { orderId: order.id, issuedAt: '2026-12-19', dueAt: '2027-01-02', vatRate: 9 })).toBeUndefined()
     const [invoices] = await sql<{ count: number }[]>`select count(*)::integer from sales.invoices where order_id = ${order.id}`
     expect(invoices!.count).toBe(1)
   })

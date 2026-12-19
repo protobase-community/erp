@@ -38,5 +38,13 @@ export const ordersView = view<typeof orders>('orders')
   .saveFeedback('toast')
   .actions((a) => [
     a.update('markPaid', { label: 'Mark as paid', icon: 'wallet', set: { paid: true }, confirm: 'Record that the customer paid this order?' }),
-    a.action('createInvoice', { label: 'Create invoice', icon: 'file-text' }),
+    a.flow('createInvoice', {
+      label: 'Create invoice',
+      icon: 'file-text',
+      steps: [
+        { dialog: 'create_invoice' },
+        { call: 'create-invoice', name: 'invoice', body: { order_id: '{{id}}', vat_rate: '{{@form.vat_rate}}', payment_days: '{{@form.payment_days}}' } },
+        { go: { kind: 'record', resource: 'invoices', key: '{{@data.invoice.id}}' } },
+      ],
+    }),
   ])

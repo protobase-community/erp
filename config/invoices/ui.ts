@@ -8,6 +8,7 @@ export const invoicesView = view<typeof invoices>('invoices')
   .fields((r) => ({
     number: r.number.help('Assigned when the invoice is created.').format('code'),
     company_id: r.company_id.label('Customer').help('The company that receives the invoice.'),
+    company_email: r.company_email.label('Customer email'),
     order_id: r.order_id.label('Order').help('The sales order this invoice bills, if any.'),
     status: r.status.help('Sent invoices are emailed to the customer; overdue ones trigger reminders.').format('badge').valueLabels({ draft: 'Draft', sent: 'Sent', paid: 'Paid', overdue: 'Overdue' }),
     issued_at: r.issued_at.label('Issue date').help('The date printed on the invoice.'),
@@ -33,6 +34,7 @@ export const invoicesView = view<typeof invoices>('invoices')
   ])
   .saveFeedback('button')
   .actions((a) => [
-    a.action('send', { label: 'Send to customer', icon: 'send', confirm: 'Email the PDF to the customer and mark the invoice as sent?' }),
+    a.link('send', { label: 'Send to customer', icon: 'send', href: 'mailto:{{company_email}}?subject=Invoice%20{{number}}' }),
+    a.update('mark_sent', { label: 'Mark as sent', icon: 'send', set: { status: 'sent' }, when: "status = 'draft'" }),
     a.update('recordPayment', { label: 'Record payment', icon: 'wallet', set: { status: 'paid' } }),
   ])

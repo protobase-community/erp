@@ -2,7 +2,7 @@
 
 An ERP for an industrial supplier: companies and contacts, a product catalog, sales orders and invoices,
 inventory across warehouses, and HR. 19 resources across 6 schemas, including a legacy `hr."EMP_MASTER"` table shown as
-Employees, and 8 roles, from sales and the warehouse to the auditor. It has a sales overview page, an API function, a
+Employees, and 8 roles, from sales and the warehouse to the auditor. It has a sales overview page, API functions, a
 nightly job on Amsterdam time, organizations, cost fields that only some roles may read, and a bottom bar for the
 warehouse on phones.
 
@@ -179,7 +179,7 @@ bun run serve    # protobase build, then protobase serve dist on port 8787 (PORT
 For a deployment, ship the bundle folder: the host serves its `public/` and runs its config module with the serve runtime under Bun:
 
 ```sh
-bun run build    # dist/: the config module, the app and protobase.ui.tsx as a plugin in public/, and protobase.bundle.json
+bun run build    # dist/: the config module, the app in public/, and protobase.bundle.json
 bun run protobase build-serve    # protobase-serve.js, the runtime
 bun --no-install /opt/protobase/protobase-serve.js /app/protobase.config.js
 ```

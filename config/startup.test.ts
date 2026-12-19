@@ -5,6 +5,7 @@ import { loadProjectAuth } from '@protobase/cli/auth'
 import project from '../protobase.config'
 import scheduleOverdueCheck from '../hooks/schedule-overdue-check'
 import createInvoice from '../functions/create-invoice'
+import markInvoiceSent from '../functions/mark-invoice-sent'
 import today from '../functions/today'
 import * as config from './index'
 import { roles } from './roles'
@@ -39,7 +40,7 @@ describe('the app', () => {
         views,
         pages,
         dialogs,
-        functions: { 'create-invoice': createInvoice, today },
+        functions: { 'create-invoice': createInvoice, 'mark-invoice-sent': markInvoiceSent, today },
         ...(userMenu && { userMenu }),
         bottomBars,
         subscriptions,

@@ -4,12 +4,13 @@ import * as config from './index'
 import project from '../protobase.config'
 import { roles } from './roles'
 import createInvoice from '../functions/create-invoice'
+import markInvoiceSent from '../functions/mark-invoice-sent'
 import today from '../functions/today'
 
 describe('ERP sidebar, user menu and bottom bar', () => {
   const { resources, views, pages, dialogs, userMenu, bottomBars } = configExports(config)
   // The functions the flows call and their dialogs read, which createAdmin checks the app has.
-  const functions = { 'create-invoice': createInvoice, today }
+  const functions = { 'create-invoice': createInvoice, 'mark-invoice-sent': markInvoiceSent, today }
   // The config's jobs, which give admins the failed jobs page; their runs are jobs/<name>.ts, which this test never runs.
   const jobs = Object.keys(project.jobs ?? {}).map((name) => defineJob({ name, run: () => {} }))
 

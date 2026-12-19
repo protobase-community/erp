@@ -1,6 +1,9 @@
 import { l, view } from '@protobase/schema'
 import type { invoices } from './data'
 
+// A mail to the invoice's customer, about the invoice by its number.
+const sendMail = 'mailto:{{company_email}}?subject=Invoice%20{{number}}'
+
 export const invoicesView = view<typeof invoices>('invoices')
   .title((r) => r.number)
   .names({ singular: 'Invoice', plural: 'Invoices' })
@@ -34,7 +37,15 @@ export const invoicesView = view<typeof invoices>('invoices')
   ])
   .saveFeedback('button')
   .actions((a) => [
-    a.link('send', { label: 'Send to customer', icon: 'send', href: 'mailto:{{company_email}}?subject=Invoice%20{{number}}' }),
-    a.update('mark_sent', { label: 'Mark as sent', icon: 'send', set: { status: 'sent' }, when: "status = 'draft'" }),
+    // One "Send to customer" on every invoice: on a draft a flow that marks it as sent and then opens the mail, on any
+    // other a plain mail link, which the overview's "Send reminder" draws too.
+    a.flow('send_draft', {
+      label: 'Send to customer',
+      icon: 'send',
+      confirm: 'Email the invoice to the customer and mark it as sent?',
+      when: "status = 'draft'",
+      steps: [{ call: 'mark-invoice-sent', body: { id: '{{id}}' } }, { go: sendMail }],
+    }),
+    a.link('send', { label: 'Send to customer', icon: 'send', href: sendMail, when: "status != 'draft'" }),
     a.update('recordPayment', { label: 'Record payment', icon: 'wallet', set: { status: 'paid' } }),
   ])

@@ -149,14 +149,14 @@ numbers and tax rates as other countries write them.
 
 ## Layout
 
-- `db/migrations/NNN_name.sql`: plain SQL, applied in order and recorded in `public.schema_migrations` by `db/migrate.ts`.
+- `db/migrations/NNN_name.sql`: plain SQL, applied in order and recorded in `migrations.applied` by `protobase migrate` (`bun run db:migrate`).
 - `seed/`: `world.ts` allocates ids per organization, `builders/` rebuild a company, product or order from its ordinal alone, `steps/` stream one module each. `base.ts` is the base seed.
 - `AGENTS.md`: the rules for the assistant that changes an app made from this example, which is also the ERP preset ([`packages/presets`](https://github.com/PrototeamHQ/protobase/tree/main/packages/presets); the preset leaves this README out).
 - `tests/postgres/erp-seed.test.ts` in [Protobase's repository](https://github.com/PrototeamHQ/protobase) (in the Postgres suite): checks the medium seed's counts, invoice totals, stock levels, composite keys and `pg_stats`.
 
 ## Login
 
-`bun run db:migrate` also creates Better Auth's tables in the `auth` schema of the ERP database (`db/migrations/009_auth.sql`; later ones come from `protobase migration`); `bun run serve` (or `protobase dev`) then needs `PROTOBASE_SECRET` in `.env` and serves real sign-in. See [Login with Better Auth](https://docs.protobase.net/reference/auth/). There is no passwordless mode: create the first admin, owner of the ERP's organizations, with `protobase users create <email> --organization meridian --org-role owner`, and mint a bearer token for curl with `protobase token <email>`.
+`bun run db:migrate` also creates Better Auth's tables in the `auth` schema of the ERP database, from `protobase.snapshot.json`, which `protobase migration` writes; `bun run serve` (or `protobase dev`) then needs `PROTOBASE_SECRET` in `.env` and serves real sign-in. See [Login with Better Auth](https://docs.protobase.net/reference/auth/). There is no passwordless mode: create the first admin, owner of the ERP's organizations, with `protobase users create <email> --organization meridian --org-role owner`, and mint a bearer token for curl with `protobase token <email>`.
 
 The ERP has [organizations](https://docs.protobase.net/reference/auth/#organizations) on (`protobase.config.ts`): the seed writes its organizations to the auth schema too, under the ids its records use, and the first user owns them, but for organization 1, the config's default (`auth.organizations.default`), which `--organization <its slug> --org-role owner` gives them. Everyone else joins one with an organization role and app roles, by invitation in the app or on the host:
 

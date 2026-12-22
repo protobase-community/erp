@@ -2,7 +2,7 @@
 
 An ERP for an industrial supplier: companies and contacts, a product catalog, sales orders and invoices,
 inventory across warehouses, and HR. 19 resources across 6 schemas, including a legacy `hr."EMP_MASTER"` table shown as
-Employees, and 8 roles, from sales and the warehouse to the auditor. It has a sales overview page, an API function, a
+Employees, and 8 roles, from sales and the warehouse to the auditor. It has a sales overview page, API functions, a
 nightly job on Amsterdam time, organizations, cost fields that only some roles may read, and a bottom bar for the
 warehouse on phones.
 
@@ -84,7 +84,7 @@ live, and why a deploy failed.
 `config/<name>/data.ts` and its screens in `config/<name>/ui.ts`, all exported from `config/index.ts`, and
 `protobase dev` and `protobase serve` serve the API and the app from them.
 
-- Tested with Protobase **0.139.0**: the `@protobase/*` packages are dev dependencies at its caret range in `package.json`,
+- Tested with Protobase **0.158.0**: the `@protobase/*` packages are dev dependencies at its caret range in `package.json`,
   so the app is bundled: dev, the build and the `db:*` scripts (through `protobase run`) use the CLI's own copies, and
   `protobase types` points the typecheck at them. A newer CLI within that range updates the app with no change to its
   files. The [release notes](https://github.com/PrototeamHQ/protobase/releases) say what changed.
@@ -149,14 +149,14 @@ numbers and tax rates as other countries write them.
 
 ## Layout
 
-- `db/migrations/NNN_name.sql`: plain SQL, applied in order and recorded in `public.schema_migrations` by `db/migrate.ts`.
+- `db/migrations/NNN_name.sql`: plain SQL, applied in order and recorded in `migrations.applied` by `protobase migrate` (`bun run db:migrate`).
 - `seed/`: `world.ts` allocates ids per organization, `builders/` rebuild a company, product or order from its ordinal alone, `steps/` stream one module each. `base.ts` is the base seed.
 - `AGENTS.md`: the rules for the assistant that changes an app made from this example, which is also the ERP preset ([`packages/presets`](https://github.com/PrototeamHQ/protobase/tree/main/packages/presets); the preset leaves this README out).
 - `tests/postgres/erp-seed.test.ts` in [Protobase's repository](https://github.com/PrototeamHQ/protobase) (in the Postgres suite): checks the medium seed's counts, invoice totals, stock levels, composite keys and `pg_stats`.
 
 ## Login
 
-`bun run db:migrate` also creates Better Auth's tables in the `auth` schema of the ERP database (`db/migrations/009_auth.sql`; later ones come from `protobase migration`); `bun run serve` (or `protobase dev`) then needs `PROTOBASE_SECRET` in `.env` and serves real sign-in. See [Login with Better Auth](https://docs.protobase.net/reference/auth/). There is no passwordless mode: create the first admin, owner of the ERP's organizations, with `protobase users create <email> --organization meridian --org-role owner`, and mint a bearer token for curl with `protobase token <email>`.
+`bun run db:migrate` also creates Better Auth's tables in the `auth` schema of the ERP database, from `db/migrations/009_auth.sql` and the later `auth` ones, then the newer steps that `protobase migration` records in `protobase.snapshot.json`; `bun run serve` (or `protobase dev`) then needs `PROTOBASE_SECRET` in `.env` and serves real sign-in. See [Login with Better Auth](https://docs.protobase.net/reference/auth/). There is no passwordless mode: create the first admin, owner of the ERP's organizations, with `protobase users create <email> --organization meridian --org-role owner`, and mint a bearer token for curl with `protobase token <email>`.
 
 The ERP has [organizations](https://docs.protobase.net/reference/auth/#organizations) on (`protobase.config.ts`): the seed writes its organizations to the auth schema too, under the ids its records use, and the first user owns them, but for organization 1, the config's default (`auth.organizations.default`), which `--organization <its slug> --org-role owner` gives them. Everyone else joins one with an organization role and app roles, by invitation in the app or on the host:
 
@@ -179,7 +179,7 @@ bun run serve    # protobase build, then protobase serve dist on port 8787 (PORT
 For a deployment, ship the bundle folder: the host serves its `public/` and runs its config module with the serve runtime under Bun:
 
 ```sh
-bun run build    # dist/: the config module, the app and protobase.ui.tsx as a plugin in public/, and protobase.bundle.json
+bun run build    # dist/: the config module, the app in public/, and protobase.bundle.json
 bun run protobase build-serve    # protobase-serve.js, the runtime
 bun --no-install /opt/protobase/protobase-serve.js /app/protobase.config.js
 ```

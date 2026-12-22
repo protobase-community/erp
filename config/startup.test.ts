@@ -4,11 +4,14 @@ import { configExports, createAdmin, defineJob, type JobDeclaration, type JobRun
 import { loadProjectAuth } from '@protobase/cli/auth'
 import project from '../protobase.config'
 import scheduleOverdueCheck from '../hooks/schedule-overdue-check'
+import createInvoice from '../functions/create-invoice'
+import markInvoiceSent from '../functions/mark-invoice-sent'
+import today from '../functions/today'
 import * as config from './index'
 import { roles } from './roles'
 
 // The app's admin API built as `dev` and `serve` build it, with its own sign-in, jobs and write hook, so a startup check
-// such as an owner field that must hold the user ids refuses here instead of on the app's first start. Building the API
+// such as an owner field that must hold the user ids or a flow that names a function the app lacks, refuses here instead of on the app's first start. Building the API
 // reaches no database.
 describe('the app', () => {
   beforeAll(() => {
@@ -30,12 +33,14 @@ describe('the app', () => {
         return defineJob<Record<string, unknown>>({ ...options, name, run: (payload, context) => run(payload ?? {}, context) })
       }),
     )
-    const { resources, views, pages, userMenu, bottomBars, subscriptions } = configExports(config)
+    const { resources, views, pages, dialogs, userMenu, bottomBars, subscriptions } = configExports(config)
     expect(() =>
       createAdmin({
         resources,
         views,
         pages,
+        dialogs,
+        functions: { 'create-invoice': createInvoice, 'mark-invoice-sent': markInvoiceSent, today },
         ...(userMenu && { userMenu }),
         bottomBars,
         subscriptions,

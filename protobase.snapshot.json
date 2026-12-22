@@ -1,11 +1,11 @@
 {
   "format": 1,
-  "protobaseVersion": "0.139.0",
+  "protobaseVersion": "0.157.0",
   "endsAt": {
-    "file": "028_auth_jobs_limits.sql",
-    "id": "f89928db-7495-428f-bfd3-64d6f675ba91"
+    "id": "0a0bf7b2-5104-476e-b082-2109ed4d7c63",
+    "after": "f89928db-7495-428f-bfd3-64d6f675ba91"
   },
-  "modelHash": "06082ab70f4ac529874b1eda2085774018c4dc78907181f5298c29a8fe6dccb3",
+  "modelHash": "70505540f0dc54b3e71851e0573df940cd80ca04afb644befcb72604a0d929b9",
   "model": {
     "auth": {
       "schema": "auth",
@@ -15,7 +15,7 @@
       "scopedTablesCarryOrganization": true,
       "modules": {
         "auth": {
-          "lastStep": 8,
+          "lastStep": 10,
           "tables": {
             "user": {
               "name": "user",
@@ -56,10 +56,14 @@
                 "user_id": "user_id",
                 "impersonated_by": "impersonated_by",
                 "active_role": "active_role",
+                "sign_in_provider": "sign_in_provider",
+                "sign_in_sid": "sign_in_sid",
+                "device_name": "device_name",
                 "active_organization_id": "active_organization_id"
               },
               "indexes": {
-                "session_user_id_idx": "session_user_id_idx"
+                "session_user_id_idx": "session_user_id_idx",
+                "session_sign_in_sid_idx": "session_sign_in_sid_idx"
               }
             },
             "account": {
@@ -123,10 +127,12 @@
                 "organization_id": "organization_id",
                 "revoked_at": "revoked_at",
                 "rev": "rev",
-                "visible_since": "visible_since"
+                "visible_since": "visible_since",
+                "transaction_id": "transaction_id"
               },
               "indexes": {
-                "token_revocation_visible_since_idx": "token_revocation_visible_since_idx"
+                "token_revocation_visible_since_idx": "token_revocation_visible_since_idx",
+                "token_revocation_transaction_id_idx": "token_revocation_transaction_id_idx"
               }
             },
             "token_revision": {
@@ -302,7 +308,7 @@
       "jobs": {
         "lastStep": 1,
         "replaceables": {
-          "functions": 5
+          "functions": 6
         }
       },
       "limits": {
@@ -690,14 +696,18 @@
       "auth.session.active_organization_id",
       "auth.session.active_role",
       "auth.session.created_at",
+      "auth.session.device_name",
       "auth.session.expires_at",
       "auth.session.id",
       "auth.session.impersonated_by",
       "auth.session.ip_address",
+      "auth.session.sign_in_provider",
+      "auth.session.sign_in_sid",
       "auth.session.token",
       "auth.session.updated_at",
       "auth.session.user_agent",
       "auth.session.user_id",
+      "auth.session_sign_in_sid_idx",
       "auth.session_user_id_idx",
       "auth.sign_in_policy",
       "auth.sign_in_policy.created_at",
@@ -733,8 +743,10 @@
       "auth.token_revocation.rev",
       "auth.token_revocation.revoked_at",
       "auth.token_revocation.session_id",
+      "auth.token_revocation.transaction_id",
       "auth.token_revocation.user_id",
       "auth.token_revocation.visible_since",
+      "auth.token_revocation_transaction_id_idx",
       "auth.token_revocation_visible_since_idx",
       "auth.two_factor",
       "auth.two_factor.backup_codes",

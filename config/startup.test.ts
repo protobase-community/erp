@@ -1,6 +1,7 @@
 import { fileURLToPath } from 'node:url'
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
-import { configExports, createAdmin, defineJob, type JobDeclaration, type JobRun } from '@protobase/server'
+import { createAdmin, defineJob, type JobDeclaration, type JobRun } from '@protobase/server'
+import { configExports } from '@protobase/server/config-exports'
 import { loadProjectAuth } from '@protobase/cli/auth'
 import project from '../protobase.config'
 import scheduleOverdueCheck from '../hooks/schedule-overdue-check'
@@ -34,8 +35,8 @@ describe('the app', () => {
       }),
     )
     const { resources, views, pages, dialogs, userMenu, bottomBars, subscriptions } = configExports(config)
-    expect(() =>
-      createAdmin({
+    expect(
+      await createAdmin({
         resources,
         views,
         pages,
@@ -50,6 +51,6 @@ describe('the app', () => {
         jobs,
         options: { roles, writeHooks: [scheduleOverdueCheck] },
       }),
-    ).not.toThrow()
+    ).toBeDefined()
   }, 60_000)
 })

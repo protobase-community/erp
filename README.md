@@ -39,15 +39,16 @@ Set your own `PROTOBASE_SECRET` in `.env` (`openssl rand -base64 32`). The first
 
 The tests import the config, so they need Protobase's packages, which `@protobase/types` does not have: run them in the
 Protobase dev image. It has the same command and TypeScript too, so you can run the whole app in it instead of
-installing them. After `bun install` and `bun run db:up`, on Linux or with Docker's host networking turned on:
+installing them. After `bun run db:up`, on Linux or with Docker's host networking turned on:
 
 ```sh
-docker run --rm -it --network host -v "$PWD:/workspace/app" -w /workspace/app \
+docker run --rm -it --network host --user "$(id -u):$(id -g)" \
+  -e HOME=/tmp -e BUN_INSTALL_CACHE_DIR=/tmp/bun-cache -v "$PWD:/workspace/app" -w /workspace/app \
   ghcr.io/prototeamhq/protobase-dev:0.172.0 bash
 ```
 
-Then run `bun run test`, or any other command, in that shell. Keep the app under `/workspace`, where the image has its
-packages.
+In that shell, run `bun install` first, which installs the test tools for the image's Linux, then `bun run test` or any
+other command. Keep the app under `/workspace`, where the image has its packages.
 
 ## Use it as a template
 
